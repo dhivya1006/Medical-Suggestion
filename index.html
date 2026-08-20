@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medicine Suggestion System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal-deep:#1B4B43;
+  --teal-mid:#2E6B5E;
+  --sage:#8FAE9E;
+  --ivory:#F6F3EA;
+  --clay:#C1502E;
+  --clay-soft:#F1DDD4;
+  --gold:#C99A4A;
+  --ink:#1A1E1B;
+  --line: rgba(27,75,67,0.18);
+  --radius: 10px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ivory);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+body.lang-ta{font-family:'Noto Sans Tamil','Inter',sans-serif;}
+body.lang-hi{font-family:'Noto Sans Devanagari','Inter',sans-serif;}
+h1,h2,h3{font-family:'Newsreader',serif; font-weight:500; margin:0; color:var(--teal-deep);}
+body.lang-ta h1, body.lang-ta h2, body.lang-ta h3{font-family:'Noto Sans Tamil','Newsreader',serif;}
+body.lang-hi h1, body.lang-hi h2, body.lang-hi h3{font-family:'Noto Sans Devanagari','Newsreader',serif;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:18px 28px; border-bottom:1px solid var(--line);
+  background:var(--ivory);
+}
+.brand{display:flex; align-items:center; gap:10px;}
+.brand-mark{width:30px;height:30px;flex-shrink:0;}
+.brand-text{font-family:'Newsreader',serif; font-size:1.25rem; color:var(--teal-deep); letter-spacing:.2px;}
+.eyebrow{
+  text-transform:uppercase; letter-spacing:.14em; font-size:.68rem; font-weight:600;
+  color:var(--teal-mid); font-family:'Inter',sans-serif;
+}
+
+.container{max-width:880px; margin:0 auto; padding:36px 20px 80px;}
+
+/* vitals divider - signature element */
+.vitals{width:100%; height:34px; margin:28px 0; opacity:.85;}
+.vitals path{fill:none; stroke:var(--clay); stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+
+/* Screens */
+.screen{display:none;}
+.screen.active{display:block; animation:fade .35s ease;}
+@keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+
+/* Language select screen */
+.lang-hero{text-align:center; padding:40px 0 10px;}
+.lang-hero h1{font-size:2.1rem; line-height:1.25;}
+.lang-hero p{color:var(--teal-mid); margin-top:10px; font-size:1rem;}
+.lang-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; margin-top:34px;}
+.lang-card{
+  border:1px solid var(--line); border-radius:var(--radius); padding:26px 20px;
+  background:#fff; cursor:pointer; text-align:left; transition:border-color .2s, transform .15s;
+}
+.lang-card:hover{border-color:var(--teal-mid); transform:translateY(-2px);}
+.lang-card .native{font-family:'Newsreader',serif; font-size:1.6rem; color:var(--teal-deep); display:block;}
+.lang-card .native.ta{font-family:'Noto Sans Tamil',serif;}
+.lang-card .native.hi{font-family:'Noto Sans Devanagari',serif;}
+.lang-card .sub{color:var(--teal-mid); font-size:.85rem; margin-top:4px; display:block;}
+
+/* Form */
+.card{background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:26px;}
+.field{margin-bottom:20px;}
+.field label{display:block; font-weight:600; font-size:.9rem; margin-bottom:8px; color:var(--teal-deep);}
+.field .hint{font-size:.78rem; color:#7a7a72; margin-top:4px;}
+input[type=text],input[type=number],select,textarea{
+  width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:8px;
+  font-family:inherit; font-size:.95rem; background:#fdfcf9; color:var(--ink);
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal-mid); outline-offset:1px;}
+.row2{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+@media (max-width:560px){.row2{grid-template-columns:1fr;}}
+
+.chip-grid{display:flex; flex-wrap:wrap; gap:9px;}
+.chip{
+  border:1px solid var(--line); border-radius:100px; padding:8px 15px; font-size:.86rem;
+  background:#fdfcf9; cursor:pointer; user-select:none; transition:all .15s;
+}
+.chip.selected{background:var(--teal-deep); border-color:var(--teal-deep); color:#fff;}
+.chip:focus-visible{outline:2px solid var(--teal-mid); outline-offset:2px;}
+
+.btn{
+  display:inline-flex; align-items:center; gap:8px; justify-content:center;
+  padding:13px 26px; border-radius:8px; border:none; font-family:inherit;
+  font-weight:600; font-size:.95rem; cursor:pointer; transition:background .15s, transform .1s;
+}
+.btn-primary{background:var(--teal-deep); color:#fff;}
+.btn-primary:hover{background:var(--teal-mid);}
+.btn-primary:active{transform:scale(.98);}
+.btn-ghost{background:transparent; color:var(--teal-deep); border:1px solid var(--line);}
+.btn-ghost:hover{border-color:var(--teal-mid);}
+.actions{display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;}
+
+/* Results */
+.summary-strip{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:24px;}
+.pill{background:var(--clay-soft); color:var(--teal-deep); border-radius:100px; padding:6px 14px; font-size:.82rem; font-weight:600;}
+
+.emergency-box{
+  background:#3A1410; border:1px solid var(--clay); color:#F6E9E4; border-radius:var(--radius);
+  padding:22px; margin-bottom:26px; display:flex; gap:14px; align-items:flex-start;
+}
+.emergency-box svg{flex-shrink:0; margin-top:2px;}
+.emergency-box h3{color:#fff; margin-bottom:6px;}
+.emergency-box p{margin:0; line-height:1.5; font-size:.92rem;}
+
+.section-block{margin-bottom:30px;}
+.section-block h2{font-size:1.25rem; margin-bottom:6px; display:flex; align-items:center; gap:10px;}
+.section-num{
+  font-family:'IBM Plex Mono',monospace; font-size:.72rem; color:var(--gold);
+  border:1px solid var(--gold); border-radius:4px; padding:2px 6px;
+}
+.section-block ul{margin:10px 0 0; padding-left:20px; line-height:1.65;}
+.section-block li{margin-bottom:4px;}
+
+.med-card{
+  border:1px solid var(--line); border-radius:8px; padding:16px 18px; margin-bottom:12px;
+  background:#fdfcf9;
+}
+.med-card .med-name{font-weight:700; color:var(--teal-deep); font-size:1.02rem;}
+.med-card .med-row{display:flex; gap:6px; margin-top:6px; font-size:.88rem;}
+.med-card .med-row .k{color:var(--teal-mid); font-weight:600; min-width:110px;}
+
+.disclaimer{
+  border:1px dashed var(--clay); border-radius:8px; padding:16px 18px; font-size:.85rem;
+  color:#6b3324; background:#FBF1EC; margin-top:10px; line-height:1.5;
+}
+
+.footer-note{text-align:center; color:#8a8a80; font-size:.78rem; margin-top:44px;}
+
+.sr-only{position:absolute; width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
+</style>
+</head>
+<body class="lang-en">
+
+<div class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 30 30" fill="none">
+      <circle cx="15" cy="15" r="14" stroke="#1B4B43" stroke-width="1.4"/>
+      <path d="M8 15 h5 l2 -6 l4 12 l2 -6 h5" stroke="#C1502E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span class="brand-text" data-i18n="brandName">Medicine Suggestion System</span>
+  </div>
+  <span class="eyebrow" data-i18n="tagline">General awareness · Not a diagnosis</span>
+</div>
+
+<div class="container">
+
+  <!-- SCREEN 1: Language -->
+  <section id="screen-lang" class="screen active">
+    <div class="lang-hero">
+      <h1 data-i18n="chooseLangTitle">Choose your language</h1>
+      <p data-i18n="chooseLangSub">மொழியைத் தேர்ந்தெடுக்கவும் · भाषा चुनें</p>
+    </div>
+    <div class="lang-grid">
+      <div class="lang-card" data-lang="english" tabindex="0" role="button">
+        <span class="native">English</span>
+        <span class="sub">Continue in English</span>
+      </div>
+      <div class="lang-card" data-lang="tamil" tabindex="0" role="button">
+        <span class="native ta">தமிழ்</span>
+        <span class="sub">தமிழில் தொடரவும்</span>
+      </div>
+      <div class="lang-card" data-lang="hindi" tabindex="0" role="button">
+        <span class="native hi">हिन्दी</span>
+        <span class="sub">हिन्दी में जारी रखें</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: Input Form -->
+  <section id="screen-form" class="screen">
+    <div class="eyebrow" data-i18n="step1">Step 1 of 2</div>
+    <h1 style="margin-top:8px;" data-i18n="formTitle">Tell us how you're feeling</h1>
+    <svg class="vitals" viewBox="0 0 400 34" preserveAspectRatio="none"><path d="M0 17 H150 L165 4 L180 30 L195 17 H400"/></svg>
+
+    <div class="card">
+      <div class="row2">
+        <div class="field">
+          <label data-i18n="lblAge">Age</label>
+          <input type="number" id="inpAge" min="0" max="120" placeholder="e.g. 28">
+        </div>
+        <div class="field">
+          <label data-i18n="lblGender">Gender</label>
+          <select id="inpGender">
+            <option value="male" data-i18n="genMale">Male</option>
+            <option value="female" data-i18n="genFemale">Female</option>
+            <option value="other" data-i18n="genOther">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label data-i18n="lblWeight">Weight (kg) — optional</label>
+          <input type="number" id="inpWeight" min="0" max="300" placeholder="e.g. 60">
+        </div>
+        <div class="field">
+          <label data-i18n="lblConditions">Existing conditions — optional</label>
+          <input type="text" id="inpConditions" placeholder="—" data-i18n-placeholder="phConditions">
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="lblSymptoms">Select your symptoms</label>
+        <div class="chip-grid" id="symptomChips"></div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="lblOther">Anything else? (type manually)</label>
+        <textarea id="inpOther" rows="2" data-i18n-placeholder="phOther"></textarea>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="btnGetSuggestions" data-i18n="btnSubmit">Get suggestions</button>
+        <button class="btn btn-ghost" id="btnBackToLang" data-i18n="btnChangeLang">Change language</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: Results -->
+  <section id="screen-results" class="screen">
+    <div class="eyebrow" data-i18n="step2">Step 2 of 2</div>
+    <h1 style="margin-top:8px;" data-i18n="resultsTitle">Your health summary</h1>
+    <svg class="vitals" viewBox="0 0 400 34" preserveAspectRatio="none"><path d="M0 17 H150 L165 4 L180 30 L195 17 H400"/></svg>
+
+    <div id="emergencyArea"></div>
+
+    <div class="summary-strip" id="summaryStrip"></div>
+
+    <div class="section-block">
+      <h2><span class="section-num">01</span><span data-i18n="secCauses">Possible causes</span></h2>
+      <ul id="causesList"></ul>
+    </div>
+
+    <div class="section-block">
+      <h2><span class="section-num">02</span><span data-i18n="secRemedies">Home remedies &amp; self-care</span></h2>
+      <ul id="remediesList"></ul>
+    </div>
+
+    <div class="section-block">
+      <h2><span class="section-num">03</span><span data-i18n="secMedicines">Common OTC medicine suggestions</span></h2>
+      <div id="medicinesList"></div>
+      <div class="disclaimer" data-i18n="disclaimer">This is only for informational purposes. Please consult a doctor before taking any medication.</div>
+    </div>
+
+    <div class="section-block">
+      <h2><span class="section-num">04</span><span data-i18n="secDoctor">When to see a doctor</span></h2>
+      <ul id="doctorList"></ul>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnStartOver" data-i18n="btnStartOver">Start over</button>
+    </div>
+
+    <p class="footer-note" data-i18n="footerNote">Medicine Suggestion System provides general awareness only and does not replace professional medical care.</p>
+  </section>
+
+</div>
+
+<script>
+/* ---------------- UI STRINGS ---------------- */
+const UI = {
+  english:{
+    brandName:"Medicine Suggestion System", tagline:"General awareness · Not a diagnosis",
+    chooseLangTitle:"Choose your language", chooseLangSub:"மொழியைத் தேர்ந்தெடுக்கவும் · भाषा चुनें",
+    step1:"Step 1 of 2", formTitle:"Tell us how you're feeling",
+    lblAge:"Age", lblGender:"Gender", genMale:"Male", genFemale:"Female", genOther:"Other",
+    lblWeight:"Weight (kg) — optional", lblConditions:"Existing conditions — optional", phConditions:"e.g. diabetes, asthma",
+    lblSymptoms:"Select your symptoms", lblOther:"Anything else? (type manually)", phOther:"Describe any other symptom in your own words",
+    btnSubmit:"Get suggestions", btnChangeLang:"Change language",
+    step2:"Step 2 of 2", resultsTitle:"Your health summary",
+    secCauses:"Possible causes", secRemedies:"Home remedies & self-care", secMedicines:"Common OTC medicine suggestions", secDoctor:"When to see a doctor",
+    disclaimer:"This is only for informational purposes. Please consult a doctor before taking any medication.",
+    btnStartOver:"Start over",
+    footerNote:"Medicine Suggestion System provides general awareness only and does not replace professional medical care.",
+    emergencyTitle:"Please seek medical attention immediately",
+    emergencyBody:"One or more of your selected symptoms can indicate a serious condition. Do not rely on home remedies — contact a doctor or emergency services now.",
+    symptomsSummaryLabel:"Symptoms", noneSelected:"No symptoms selected yet — pick at least one above.",
+    purpose:"Purpose", dosage:"General dosage guidance", precaution:"Precautions", form:"Form"
+  },
+  tamil:{
+    brandName:"மருந்து பரிந்துரை அமைப்பு", tagline:"பொது விழிப்புணர்வு · இது ஒரு நோய் கண்டறிதல் அல்ல",
+    chooseLangTitle:"உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்", chooseLangSub:"Choose your language · भाषा चुनें",
+    step1:"படி 1 / 2", formTitle:"நீங்கள் எப்படி உணர்கிறீர்கள் என்று கூறுங்கள்",
+    lblAge:"வயது", lblGender:"பாலினம்", genMale:"ஆண்", genFemale:"பெண்", genOther:"மற்றவை",
+    lblWeight:"எடை (கிலோ) — விருப்பத்தேர்வு", lblConditions:"தற்போதைய நோய்நிலைகள் — விருப்பத்தேர்வு", phConditions:"எ.கா. நீரிழிவு, ஆஸ்துமா",
+    lblSymptoms:"உங்கள் அறிகுறிகளைத் தேர்ந்தெடுக்கவும்", lblOther:"வேறு ஏதேனும் உள்ளதா? (நேரடியாக தட்டச்சு செய்யவும்)", phOther:"மற்ற அறிகுறிகளை உங்கள் சொந்த வார்த்தைகளில் விவரிக்கவும்",
+    btnSubmit:"பரிந்துரைகளைப் பெறுக", btnChangeLang:"மொழியை மாற்று",
+    step2:"படி 2 / 2", resultsTitle:"உங்கள் ஆரோக்கிய சுருக்கம்",
+    secCauses:"சாத்தியமான காரணங்கள்", secRemedies:"வீட்டு வைத்தியம் & சுய பராமரிப்பு", secMedicines:"பொதுவான மருந்து பரிந்துரைகள்", secDoctor:"எப்போது மருத்துவரை அணுக வேண்டும்",
+    disclaimer:"இது தகவல் நோக்கத்திற்காக மட்டுமே. எந்த மருந்தையும் எடுக்கும் முன் மருத்துவரை அணுகவும்.",
+    btnStartOver:"மீண்டும் தொடங்கு",
+    footerNote:"இந்த அமைப்பு பொது விழிப்புணர்வுக்காக மட்டுமே, தொழில்முறை மருத்துவ சிகிச்சைக்கு மாற்றாக அல்ல.",
+    emergencyTitle:"உடனடியாக மருத்துவ உதவியை நாடவும்",
+    emergencyBody:"நீங்கள் தேர்ந்தெடுத்த சில அறிகுறிகள் ஒரு தீவிரமான நிலையைக் குறிக்கலாம். வீட்டு வைத்தியத்தை நம்பாதீர்கள் — உடனடியாக மருத்துவரை அல்லது அவசர சேவையை தொடர்பு கொள்ளவும்.",
+    symptomsSummaryLabel:"அறிகுறிகள்", noneSelected:"இன்னும் அறிகுறிகள் எதுவும் தேர்ந்தெடுக்கப்படவில்லை.",
+    purpose:"நோக்கம்", dosage:"பொது அளவு வழிகாட்டுதல்", precaution:"முன்னெச்சரிக்கைகள்", form:"வடிவம்"
+  },
+  hindi:{
+    brandName:"दवा सुझाव प्रणाली", tagline:"सामान्य जागरूकता · यह निदान नहीं है",
+    chooseLangTitle:"अपनी भाषा चुनें", chooseLangSub:"Choose your language · மொழியைத் தேர்ந்தெடுக்கவும்",
+    step1:"चरण 1 / 2", formTitle:"बताएं आप कैसा महसूस कर रहे हैं",
+    lblAge:"आयु", lblGender:"लिंग", genMale:"पुरुष", genFemale:"महिला", genOther:"अन्य",
+    lblWeight:"वज़न (किलो) — वैकल्पिक", lblConditions:"मौजूदा स्वास्थ्य स्थितियाँ — वैकल्पिक", phConditions:"जैसे मधुमेह, दमा",
+    lblSymptoms:"अपने लक्षण चुनें", lblOther:"कुछ और? (स्वयं लिखें)", phOther:"अन्य लक्षण अपने शब्दों में लिखें",
+    btnSubmit:"सुझाव प्राप्त करें", btnChangeLang:"भाषा बदलें",
+    step2:"चरण 2 / 2", resultsTitle:"आपका स्वास्थ्य सारांश",
+    secCauses:"संभावित कारण", secRemedies:"घरेलू उपचार व स्वयं देखभाल", secMedicines:"सामान्य ओटीसी दवा सुझाव", secDoctor:"डॉक्टर से कब मिलें",
+    disclaimer:"यह केवल जानकारी के उद्देश्य से है। कोई भी दवा लेने से पहले डॉक्टर से परामर्श करें।",
+    btnStartOver:"फिर से शुरू करें",
+    footerNote:"यह प्रणाली केवल सामान्य जागरूकता प्रदान करती है और पेशेवर चिकित्सा देखभाल का विकल्प नहीं है।",
+    emergencyTitle:"कृपया तुरंत चिकित्सा सहायता लें",
+    emergencyBody:"आपके चुने गए कुछ लक्षण एक गंभीर स्थिति का संकेत हो सकते हैं। घरेलू उपचार पर निर्भर न रहें — अभी डॉक्टर या आपातकालीन सेवा से संपर्क करें।",
+    symptomsSummaryLabel:"लक्षण", noneSelected:"अभी तक कोई लक्षण नहीं चुना गया।",
+    purpose:"उद्देश्य", dosage:"सामान्य खुराक मार्गदर्शन", precaution:"सावधानियाँ", form:"रूप"
+  }
+};
+
+/* ---------------- SYMPTOM DATABASE ---------------- */
+// severity: "normal" | "emergency"
+const SYMPTOMS = {
+  headache:{
+    label:{english:"Headache",tamil:"தலைவலி",hindi:"सिरदर्द"}, severity:"normal",
+    causes:{english:["Stress or tension","Dehydration","Lack of sleep","Eye strain from screens"],
+      tamil:["மன அழுத்தம்","நீர்ச்சத்து குறைவு","போதிய தூக்கமின்மை","திரையால் கண் சோர்வு"],
+      hindi:["तनाव","शरीर में पानी की कमी","नींद की कमी","स्क्रीन से आंखों पर दबाव"]},
+    remedies:{english:["Rest in a quiet, dark room","Drink plenty of water","Apply a cool compress to the forehead","Take short screen breaks"],
+      tamil:["அமைதியான, இருண்ட அறையில் ஓய்வெடுக்கவும்","நிறைய தண்ணீர் குடிக்கவும்","நெற்றியில் குளிர்ந்த துணி வைக்கவும்","திரையிலிருந்து இடைவேளை எடுக்கவும்"],
+      hindi:["शांत, अंधेरे कमरे में आराम करें","खूब पानी पिएं","माथे पर ठंडी पट्टी रखें","स्क्रीन से बीच-बीच में ब्रेक लें"]},
+    doctor:{english:["Headache lasts more than 3 days","Sudden, severe 'worst ever' headache","Headache with fever and stiff neck","Headache after a head injury"],
+      tamil:["3 நாட்களுக்கு மேல் தலைவலி நீடித்தால்","திடீரென தீவிரமான தலைவலி","காய்ச்சலுடன் கழுத்து விறைப்பு","தலையில் காயத்திற்குப் பின் தலைவலி"],
+      hindi:["सिरदर्द 3 दिन से अधिक रहे","अचानक बहुत तेज़ सिरदर्द","बुखार और गर्दन अकड़न के साथ सिरदर्द","सिर की चोट के बाद सिरदर्द"]},
+    medicines:[{name:{english:"Paracetamol",tamil:"பாராசிட்டமால்",hindi:"पैरासिटामोल"}, form:{english:"Tablet",tamil:"மாத்திரை",hindi:"टैबलेट"},
+      purpose:{english:"Relieves mild to moderate pain and fever",tamil:"லேசான முதல் மிதமான வலி மற்றும் காய்ச்சலைக் குறைக்கும்",hindi:"हल्के से मध्यम दर्द और बुखार में राहत"},
+      dosage:{english:"500–650 mg every 6–8 hours for adults, not exceeding 4 doses/day",tamil:"பெரியவர்களுக்கு ஒவ்வொரு 6–8 மணி நேரத்திற்கும் 500–650 மி.கி., ஒரு நாளைக்கு 4 முறைக்கு மேல் வேண்டாம்",hindi:"वयस्कों के लिए हर 6–8 घंटे में 500–650 मिग्रा, दिन में 4 बार से अधिक नहीं"},
+      precaution:{english:"Avoid with liver conditions or heavy alcohol use",tamil:"கல்லீரல் பிரச்சனை உள்ளவர்கள் அல்லது அதிக மது அருந்துபவர்கள் தவிர்க்கவும்",hindi:"लिवर की समस्या या अधिक शराब सेवन करने वालों को बचना चाहिए"}}]
+  },
+  fever:{
+    label:{english:"Fever",tamil:"காய்ச்சல்",hindi:"बुखार"}, severity:"normal",
+    causes:{english:["Viral infection","Bacterial infection","Body's response to inflammation"],
+      tamil:["வைரஸ் தொற்று","பாக்டீரியா தொற்று","அழற்சிக்கு உடலின் எதிர்வினை"],
+      hindi:["वायरल संक्रमण","बैक्टीरियल संक्रमण","सूजन के प्रति शरीर की प्रतिक्रिया"]},
+    remedies:{english:["Rest and stay hydrated","Use a light sponge bath with lukewarm water","Wear light, breathable clothing","Monitor temperature regularly"],
+      tamil:["ஓய்வெடுத்து நீர்ச்சத்து பராமரிக்கவும்","வெதுவெதுப்பான நீரில் ஸ்பாஞ்ச் குளியல் செய்யவும்","இலகுவான ஆடைகளை அணியவும்","அடிக்கடி வெப்பநிலையைக் கண்காணிக்கவும்"],
+      hindi:["आराम करें और तरल पदार्थ लें","गुनगुने पानी से स्पंज करें","हल्के, हवादार कपड़े पहनें","नियमित रूप से तापमान जांचें"]},
+    doctor:{english:["Fever above 103°F (39.4°C)","Fever lasting more than 3 days","Fever with rash or difficulty breathing","Fever in infants under 3 months"],
+      tamil:["103°F (39.4°C) க்கு மேல் காய்ச்சல்","3 நாட்களுக்கு மேல் நீடிக்கும் காய்ச்சல்","சொறியுடன் அல்லது மூச்சுத் திணறலுடன் காய்ச்சல்","3 மாதங்களுக்குக் குறைவான குழந்தைகளில் காய்ச்சல்"],
+      hindi:["103°F (39.4°C) से अधिक बुखार","3 दिन से अधिक बुखार रहना","दाने या सांस लेने में तकलीफ के साथ बुखार","3 महीने से कम उम्र के शिशु में बुखार"]},
+    medicines:[{name:{english:"Paracetamol",tamil:"பாராசிட்டமால்",hindi:"पैरासिटामोल"}, form:{english:"Tablet / Syrup",tamil:"மாத்திரை / சிரப்",hindi:"टैबलेट / सिरप"},
+      purpose:{english:"Reduces fever and body ache",tamil:"காய்ச்சல் மற்றும் உடல் வலியைக் குறைக்கும்",hindi:"बुखार और शरीर दर्द कम करता है"},
+      dosage:{english:"500–650 mg every 6–8 hours for adults; syrup dose by weight for children (as per label)",tamil:"பெரியவர்களுக்கு 500–650 மி.கி் ஒவ்வொரு 6–8 மணி நேரத்திற்கும்; குழந்தைகளுக்கு எடைக்கேற்ப சிரப் (லேபிளின்படி)",hindi:"वयस्कों के लिए 500–650 मिग्रा हर 6–8 घंटे; बच्चों के लिए वजन अनुसार सिरप (लेबल अनुसार)"},
+      precaution:{english:"Do not combine with other paracetamol-containing products",tamil:"பாராசிட்டமால் கொண்ட மற்ற பொருட்களுடன் இணைக்க வேண்டாம்",hindi:"अन्य पैरासिटामोल युक्त दवाओं के साथ न लें"}}]
+  },
+  cold:{
+    label:{english:"Common Cold",tamil:"சளி",hindi:"सर्दी-जुकाम"}, severity:"normal",
+    causes:{english:["Viral infection of the nose and throat","Seasonal weather change","Weakened immunity"],
+      tamil:["மூக்கு மற்றும் தொண்டையின் வைரஸ் தொற்று","பருவகால காலநிலை மாற்றம்","குறைந்த நோய் எதிர்ப்பு சக்தி"],
+      hindi:["नाक और गले का वायरल संक्रमण","मौसम में बदलाव","कमजोर प्रतिरक्षा"]},
+    remedies:{english:["Drink warm fluids like soup or herbal tea","Steam inhalation to ease congestion","Gargle with warm salt water","Get adequate rest"],
+      tamil:["சூப் அல்லது மூலிகைத் தேநீர் போன்ற வெதுவெதுப்பான பானங்களைக் குடிக்கவும்","மூக்கடைப்பைக் குறைக்க நீராவி பிடிக்கவும்","வெதுவெதுப்பான உப்பு நீரில் கொப்பளிக்கவும்","போதுமான ஓய்வு எடுக்கவும்"],
+      hindi:["सूप या हर्बल चाय जैसे गर्म तरल पदार्थ लें","भाप लेकर नाक की जकड़न कम करें","गुनगुने नमक के पानी से गरारे करें","पर्याप्त आराम करें"]},
+    doctor:{english:["Symptoms last more than 10 days","High fever develops","Severe sinus pain or ear pain","Shortness of breath"],
+      tamil:["அறிகுறிகள் 10 நாட்களுக்கு மேல் நீடித்தால்","அதிக காய்ச்சல் ஏற்பட்டால்","கடுமையான சைனஸ் அல்லது காது வலி","மூச்சுத் திணறல்"],
+      hindi:["लक्षण 10 दिन से अधिक रहें","तेज़ बुखार आए","गंभीर साइनस या कान का दर्द","सांस फूलना"]},
+    medicines:[{name:{english:"Cetirizine",tamil:"செட்ரிசின்",hindi:"सेटिरिज़िन"}, form:{english:"Tablet",tamil:"மாத்திரை",hindi:"टैबलेट"},
+      purpose:{english:"Reduces runny nose and sneezing",tamil:"மூக்கு ஒழுகுதல் மற்றும் தும்மலைக் குறைக்கும்",hindi:"नाक बहना और छींक कम करता है"},
+      dosage:{english:"10 mg once daily for adults",tamil:"பெரியவர்களுக்கு தினமும் ஒரு முறை 10 மி.கி்",hindi:"वयस्कों के लिए दिन में एक बार 10 मिग्रा"},
+      precaution:{english:"May cause drowsiness; avoid driving after taking it",tamil:"தூக்கம் வரலாம்; எடுத்தபின் வாகனம் ஓட்டுவதைத் தவிர்க்கவும்",hindi:"नींद आ सकती है; लेने के बाद गाड़ी न चलाएं"}}]
+  },
+  cough:{
+    label:{english:"Cough",tamil:"இருமல்",hindi:"खांसी"}, severity:"normal",
+    causes:{english:["Throat irritation","Common cold or flu","Allergies","Dry air"],
+      tamil:["தொண்டை எரிச்சல்","சளி அல்லது காய்ச்சல்","ஒவ்வாமை","வறண்ட காற்று"],
+      hindi:["गले में जलन","सर्दी या फ्लू","एलर्जी","शुष्क हवा"]},
+    remedies:{english:["Drink warm water with honey and ginger","Use a humidifier or steam inhalation","Avoid cold drinks and smoke","Stay hydrated"],
+      tamil:["தேன் மற்றும் இஞ்சி கலந்த வெதுவெதுப்பான நீரைக் குடிக்கவும்","ஈரப்பதமாக்கி அல்லது நீராவி பயன்படுத்தவும்","குளிர்ந்த பானங்கள் மற்றும் புகையைத் தவிர்க்கவும்","நீர்ச்சத்துடன் இருக்கவும்"],
+      hindi:["शहद और अदरक के साथ गुनगुना पानी पिएं","ह्यूमिडिफायर या भाप का प्रयोग करें","ठंडे पेय और धुएं से बचें","पर्याप्त पानी पिएं"]},
+    doctor:{english:["Cough lasts more than 2–3 weeks","Coughing up blood","Chest pain with cough","Difficulty breathing"],
+      tamil:["இருமல் 2–3 வாரங்களுக்கு மேல் நீடித்தால்","இரத்தத்துடன் இருமல்","இருமலுடன் மார்பு வலி","மூச்சுத் திணறல்"],
+      hindi:["खांसी 2–3 सप्ताह से अधिक रहे","खांसी में खून आना","खांसी के साथ सीने में दर्द","सांस लेने में कठिनाई"]},
+    medicines:[{name:{english:"Dextromethorphan cough syrup",tamil:"டெக்ஸ்ட்ரோமெதோர்பான் இருமல் சிரப்",hindi:"डेक्सट्रोमेथोर्फन कफ सिरप"}, form:{english:"Syrup",tamil:"சிரப்",hindi:"सिरप"},
+      purpose:{english:"Suppresses dry cough",tamil:"வறண்ட இருமலைக் குறைக்கும்",hindi:"सूखी खांसी को कम करता है"},
+      dosage:{english:"As per label instructions, typically every 6–8 hours",tamil:"லேபிளின்படி, பொதுவாக ஒவ்வொரு 6–8 மணி நேரத்திற்கும்",hindi:"लेबल के अनुसार, आमतौर पर हर 6–8 घंटे में"},
+      precaution:{english:"Not for productive (wet) cough; avoid in young children without medical advice",tamil:"சளியுடன் கூடிய இருமலுக்கு பொருந்தாது; சிறு குழந்தைகளுக்கு மருத்துவ ஆலோசனையின்றி தவிர்க்கவும்",hindi:"बलगम वाली खांसी के लिए नहीं; छोटे बच्चों में डॉक्टर की सलाह के बिना न दें"}}]
+  },
+  stomachache:{
+    label:{english:"Stomach Ache / Indigestion",tamil:"வயிற்று வலி / செரிமான கோளாறு",hindi:"पेट दर्द / अपच"}, severity:"normal",
+    causes:{english:["Overeating or spicy food","Acid reflux","Gas or bloating","Mild food intolerance"],
+      tamil:["அதிகமாக சாப்பிடுவது அல்லது காரமான உணவு","அமில ரிஃப்ளக்ஸ்","வாயு அல்லது வீக்கம்","இலேசான உணவு சகிப்புத்தன்மையின்மை"],
+      hindi:["अधिक भोजन या मसालेदार खाना","एसिड रिफ्लक्स","गैस या पेट फूलना","हल्की खाद्य असहिष्णुता"]},
+    remedies:{english:["Eat light, bland food","Drink warm water or ajwain (carom seed) water","Avoid lying down right after eating","Try a short walk to aid digestion"],
+      tamil:["இலகுவான உணவை உண்ணவும்","வெதுவெதுப்பான நீர் அல்லது ஓமம் நீர் குடிக்கவும்","சாப்பிட்ட உடனேயே படுக்காதீர்கள்","செரிமானத்திற்கு உதவ சிறிது நடக்கவும்"],
+      hindi:["हल्का, सादा भोजन करें","गुनगुना पानी या अजवाइन का पानी पिएं","खाने के तुरंत बाद न लेटें","पाचन के लिए थोड़ी देर टहलें"]},
+    doctor:{english:["Severe or worsening abdominal pain","Pain with vomiting blood or black stools","Pain lasting more than 2 days","Pain with high fever"],
+      tamil:["கடுமையான அல்லது மோசமடையும் வயிற்று வலி","இரத்த வாந்தி அல்லது கருப்பு மலத்துடன் வலி","2 நாட்களுக்கு மேல் நீடிக்கும் வலி","அதிக காய்ச்சலுடன் வலி"],
+      hindi:["गंभीर या बढ़ता पेट दर्द","खून की उल्टी या काले मल के साथ दर्द","2 दिन से अधिक दर्द रहना","तेज़ बुखार के साथ दर्द"]},
+    medicines:[{name:{english:"Antacid (e.g. magnesium/aluminium hydroxide)",tamil:"ஆண்டசிட் (எ.கா. மெக்னீசியம்/அலுமினியம் ஹைட்ராக்சைடு)",hindi:"एंटासिड (जैसे मैग्नीशियम/एल्युमिनियम हाइड्रॉक्साइड)"}, form:{english:"Tablet / Syrup",tamil:"மாத்திரை / சிரப்",hindi:"टैबलेट / सिरप"},
+      purpose:{english:"Neutralizes stomach acid and relieves discomfort",tamil:"வயிற்று அமிலத்தை நடுநிலைப்படுத்தி வலியைக் குறைக்கும்",hindi:"पेट के एसिड को बेअसर कर राहत देता है"},
+      dosage:{english:"As per label, usually after meals and at bedtime",tamil:"லேபிளின்படி, பொதுவாக உணவுக்குப் பின்னும் தூக்கத்திற்கு முன்னும்",hindi:"लेबल अनुसार, आमतौर पर भोजन के बाद और सोते समय"},
+      precaution:{english:"Avoid long-term use without medical advice",tamil:"மருத்துவ ஆலோசனையின்றி நீண்ட காலம் பயன்படுத்த வேண்டாம்",hindi:"डॉक्टर की सलाह के बिना लंबे समय तक उपयोग न करें"}}]
+  },
+  bodypain:{
+    label:{english:"Body Pain / Muscle Ache",tamil:"உடல் வலி / தசை வலி",hindi:"शरीर में दर्द / मांसपेशी दर्द"}, severity:"normal",
+    causes:{english:["Physical overexertion","Viral infection","Poor posture","Lack of sleep"],
+      tamil:["அதிக உடல் உழைப்பு","வைரஸ் தொற்று","தவறான உடல் நிலை","தூக்கமின்மை"],
+      hindi:["अधिक शारीरिक परिश्रम","वायरल संक्रमण","गलत मुद्रा","नींद की कमी"]},
+    remedies:{english:["Gentle stretching and rest","Warm compress on sore muscles","Stay hydrated","Light massage with oil"],
+      tamil:["மென்மையான நீட்சி மற்றும் ஓய்வு","வலியுள்ள தசைகளில் வெதுவெதுப்பான ஒத்தடம்","நீர்ச்சத்துடன் இருக்கவும்","எண்ணெயுடன் இலேசான மசாஜ்"],
+      hindi:["हल्की स्ट्रेचिंग और आराम करें","दर्द वाली मांसपेशियों पर गर्म सिकाई","पर्याप्त पानी पिएं","तेल से हल्की मालिश करें"]},
+    doctor:{english:["Pain persists more than a week","Swelling, redness or warmth in the area","Pain after an injury","Pain with high fever or rash"],
+      tamil:["ஒரு வாரத்திற்கு மேல் வலி நீடித்தால்","அப்பகுதியில் வீக்கம், சிவப்பு அல்லது வெப்பம்","காயத்திற்குப் பின் வலி","அதிக காய்ச்சல் அல்லது சொறியுடன் வலி"],
+      hindi:["दर्द एक सप्ताह से अधिक रहे","उस जगह सूजन, लालिमा या गर्माहट","चोट के बाद दर्द","तेज़ बुखार या दाने के साथ दर्द"]},
+    medicines:[{name:{english:"Ibuprofen",tamil:"ஐபுப்ரோஃபென்",hindi:"इबुप्रोफेन"}, form:{english:"Tablet",tamil:"மாத்திரை",hindi:"टैबलेट"},
+      purpose:{english:"Relieves pain and reduces inflammation",tamil:"வலியைக் குறைத்து அழற்சியைத் தணிக்கும்",hindi:"दर्द और सूजन कम करता है"},
+      dosage:{english:"200–400 mg every 6–8 hours with food for adults",tamil:"பெரியவர்களுக்கு உணவுடன் ஒவ்வொரு 6–8 மணி நேரத்திற்கும் 200–400 மி.கி்",hindi:"वयस्कों के लिए भोजन के साथ हर 6–8 घंटे में 200–400 मिग्रा"},
+      precaution:{english:"Avoid on an empty stomach or with kidney/ulcer issues",tamil:"வெறும் வயிற்றில் அல்லது சிறுநீரக/புண் பிரச்சனை உள்ளவர்கள் தவிர்க்கவும்",hindi:"खाली पेट या किडनी/अल्सर की समस्या में न लें"}}]
+  },
+  soreThroat:{
+    label:{english:"Sore Throat",tamil:"தொண்டை புண்",hindi:"गले में खराश"}, severity:"normal",
+    causes:{english:["Viral or bacterial infection","Dry or polluted air","Excess talking or shouting","Allergies"],
+      tamil:["வைரஸ் அல்லது பாக்டீரியா தொற்று","வறண்ட அல்லது மாசுபட்ட காற்று","அதிக பேசுதல் அல்லது கத்துதல்","ஒவ்வாமை"],
+      hindi:["वायरल या बैक्टीरियल संक्रमण","शुष्क या प्रदूषित हवा","अधिक बोलना या चिल्लाना","एलर्जी"]},
+    remedies:{english:["Gargle with warm salt water","Drink warm honey-lemon water","Rest your voice","Use a humidifier"],
+      tamil:["வெதுவெதுப்பான உப்பு நீரில் கொப்பளிக்கவும்","தேன்-எலுமிச்சை நீரைக் குடிக்கவும்","குரலுக்கு ஓய்வு கொடுக்கவும்","ஈரப்பதமாக்கியைப் பயன்படுத்தவும்"],
+      hindi:["गुनगुने नमक के पानी से गरारे करें","शहद-नींबू पानी पिएं","आवाज़ को आराम दें","ह्यूमिडिफायर का उपयोग करें"]},
+    doctor:{english:["Severe pain making it hard to swallow","Sore throat lasting more than a week","White patches on tonsils","High fever with rash"],
+      tamil:["விழுங்குவதற்கு கடினமான கடுமையான வலி","ஒரு வாரத்திற்கு மேல் நீடிக்கும் தொண்டை வலி","டான்சில்களில் வெள்ளை புள்ளிகள்","சொறியுடன் அதிக காய்ச்சல்"],
+      hindi:["इतना तेज़ दर्द कि निगलना मुश्किल हो","गले की खराश एक सप्ताह से अधिक रहे","टॉन्सिल पर सफेद धब्बे","दाने के साथ तेज़ बुखार"]},
+    medicines:[{name:{english:"Medicated throat lozenges",tamil:"மருந்து தொண்டை மாத்திரைகள்",hindi:"औषधीय गले की गोलियां"}, form:{english:"Lozenge",tamil:"மாத்திரை",hindi:"लोजेंज"},
+      purpose:{english:"Soothes throat irritation",tamil:"தொண்டை எரிச்சலைக் குறைக்கும்",hindi:"गले की जलन को शांत करता है"},
+      dosage:{english:"One lozenge every 2–3 hours as needed, per label",tamil:"தேவைக்கேற்ப ஒவ்வொரு 2–3 மணி நேரத்திற்கும் ஒரு மாத்திரை, லேபிளின்படி",hindi:"आवश्यकतानुसार हर 2–3 घंटे में एक लोजेंज, लेबल अनुसार"},
+      precaution:{english:"Not recommended for young children due to choking risk",tamil:"மூச்சுத்திணறல் அபாயம் காரணமாக சிறு குழந்தைகளுக்குப் பரிந்துரைக்கப்படவில்லை",hindi:"दम घुटने के जोखिम के कारण छोटे बच्चों के लिए अनुशंसित नहीं"}}]
+  },
+  chestPain:{
+    label:{english:"Chest Pain",tamil:"மார்பு வலி",hindi:"सीने में दर्द"}, severity:"emergency",
+    causes:{english:["Can indicate a serious heart or lung condition"], tamil:["இது கடுமையான இதயம் அல்லது நுரையீரல் பிரச்சனையைக் குறிக்கலாம்"], hindi:["यह गंभीर हृदय या फेफड़े की समस्या का संकेत हो सकता है"]},
+    remedies:{english:["Do not self-treat — seek emergency care"], tamil:["சுய சிகிச்சை வேண்டாம் — அவசர சிகிச்சை பெறவும்"], hindi:["स्वयं इलाज न करें — तुरंत आपातकालीन सहायता लें"]},
+    doctor:{english:["Always seek immediate medical attention for chest pain"], tamil:["மார்பு வலிக்கு எப்போதும் உடனடி மருத்துவ உதவி பெறவும்"], hindi:["सीने के दर्द के लिए हमेशा तुरंत चिकित्सा सहायता लें"]},
+    medicines:[]
+  },
+  breathingDifficulty:{
+    label:{english:"Difficulty Breathing",tamil:"மூச்சுத் திணறல்",hindi:"सांस लेने में कठिनाई"}, severity:"emergency",
+    causes:{english:["Can indicate a serious respiratory or cardiac emergency"], tamil:["இது கடுமையான சுவாச அல்லது இதய அவசரநிலையைக் குறிக்கலாம்"], hindi:["यह गंभीर श्वसन या हृदय आपातकाल का संकेत हो सकता है"]},
+    remedies:{english:["Do not self-treat — seek emergency care"], tamil:["சுய சிகிச்சை வேண்டாம் — அவசர சிகிச்சை பெறவும்"], hindi:["स्वयं इलाज न करें — तुरंत आपातकालीन सहायता लें"]},
+    doctor:{english:["Always seek immediate medical attention for breathing difficulty"], tamil:["மூச்சுத் திணறலுக்கு எப்போதும் உடனடி மருத்துவ உதவி பெறவும்"], hindi:["सांस लेने में कठिनाई के लिए हमेशा तुरंत चिकित्सा सहायता लें"]},
+    medicines:[]
+  },
+  severeBleeding:{
+    label:{english:"Severe Bleeding",tamil:"கடுமையான இரத்தப்போக்கு",hindi:"गंभीर रक्तस्राव"}, severity:"emergency",
+    causes:{english:["Injury or underlying bleeding disorder"], tamil:["காயம் அல்லது அடிப்படை இரத்தப்போக்கு கோளாறு"], hindi:["चोट या अंतर्निहित रक्तस्राव विकार"]},
+    remedies:{english:["Apply firm pressure and seek emergency care immediately"], tamil:["உறுதியான அழுத்தம் கொடுத்து உடனடியாக அவசர சிகிச்சை பெறவும்"], hindi:["मजबूत दबाव डालें और तुरंत आपातकालीन सहायता लें"]},
+    doctor:{english:["Always seek immediate medical attention for severe bleeding"], tamil:["கடுமையான இரத்தப்போக்குக்கு எப்போதும் உடனடி மருத்துவ உதவி பெறவும்"], hindi:["गंभीर रक्तस्राव के लिए हमेशा तुरंत चिकित्सा सहायता लें"]},
+    medicines:[]
+  },
+  severeAllergicReaction:{
+    label:{english:"Severe Allergic Reaction",tamil:"கடுமையான ஒவ்வாமை எதிர்வினை",hindi:"गंभीर एलर्जी प्रतिक्रिया"}, severity:"emergency",
+    causes:{english:["Can indicate anaphylaxis — a life-threatening allergic reaction"], tamil:["இது உயிருக்கு ஆபத்தான அனாபிலாக்சிஸ் ஒவ்வாமை எதிர்வினையைக் குறிக்கலாம்"], hindi:["यह जानलेवा एनाफिलेक्सिस एलर्जी प्रतिक्रिया का संकेत हो सकता है"]},
+    remedies:{english:["Do not self-treat — seek emergency care immediately"], tamil:["சுய சிகிச்சை வேண்டாம் — உடனடியாக அவசர சிகிச்சை பெறவும்"], hindi:["स्वयं इलाज न करें — तुरंत आपातकालीन सहायता लें"]},
+    doctor:{english:["Always seek immediate medical attention for swelling of face/throat, hives with breathlessness, or dizziness after a sting/food/medicine"], tamil:["முகம்/தொண்டை வீக்கம், மூச்சுத் திணறலுடன் சொறி, அல்லது கடி/உணவு/மருந்திற்குப் பின் தலைச்சுற்றல் ஏற்பட்டால் உடனடி மருத்துவ உதவி பெறவும்"], hindi:["चेहरे/गले में सूजन, सांस फूलने के साथ पित्ती, या डंक/भोजन/दवा के बाद चक्कर आने पर तुरंत चिकित्सा सहायता लें"]},
+    medicines:[]
+  },
+  strokeSymptoms:{
+    label:{english:"Sudden Weakness / Slurred Speech (Stroke signs)",tamil:"திடீர் பலவீனம் / தடுமாறிய பேச்சு (பக்கவாதம் அறிகுறிகள்)",hindi:"अचानक कमजोरी / लड़खड़ाती बोली (स्ट्रोक के लक्षण)"}, severity:"emergency",
+    causes:{english:["Can indicate a stroke — a medical emergency"], tamil:["இது பக்கவாதத்தைக் குறிக்கலாம் — இது ஒரு மருத்துவ அவசரநிலை"], hindi:["यह स्ट्रोक का संकेत हो सकता है — यह एक चिकित्सा आपातकाल है"]},
+    remedies:{english:["Do not self-treat — call emergency services immediately"], tamil:["சுய சிகிச்சை வேண்டாம் — உடனடியாக அவசர சேவையை அழைக்கவும்"], hindi:["स्वयं इलाज न करें — तुरंत आपातकालीन सेवा को कॉल करें"]},
+    doctor:{english:["Always seek immediate medical attention for sudden facial drooping, arm weakness, or slurred speech"], tamil:["திடீர் முக வளைவு, கை பலவீனம் அல்லது தடுமாறிய பேச்சுக்கு எப்போதும் உடனடி மருத்துவ உதவி பெறவும்"], hindi:["अचानक चेहरा टेढ़ा होना, बांह में कमजोरी या लड़खड़ाती बोली के लिए हमेशा तुरंत चिकित्सा सहायता लें"]},
+    medicines:[]
+  },
+  diarrhea:{
+    label:{english:"Diarrhea",tamil:"வயிற்றுப்போக்கு",hindi:"दस्त"}, severity:"normal",
+    causes:{english:["Viral or bacterial infection","Food poisoning","Contaminated water","Food intolerance"],
+      tamil:["வைரஸ் அல்லது பாக்டீரியா தொற்று","உணவு நச்சு","மாசுபட்ட நீர்","உணவு சகிப்புத்தன்மையின்மை"],
+      hindi:["वायरल या बैक्टीरियल संक्रमण","फूड पॉइज़निंग","दूषित पानी","खाद्य असहिष्णुता"]},
+    remedies:{english:["Drink oral rehydration solution (ORS) or coconut water","Eat light foods like rice, banana, toast","Avoid dairy, oily and spicy food","Wash hands frequently"],
+      tamil:["ORS அல்லது இளநீர் குடிக்கவும்","சாதம், வாழைப்பழம், டோஸ்ட் போன்ற இலகுவான உணவுகளை உண்ணவும்","பால் பொருட்கள், எண்ணெய் மற்றும் காரமான உணவைத் தவிர்க்கவும்","அடிக்கடி கைகளை கழுவவும்"],
+      hindi:["ओआरएस या नारियल पानी पिएं","चावल, केला, टोस्ट जैसे हल्के भोजन लें","डेयरी, तैलीय और मसालेदार भोजन से बचें","बार-बार हाथ धोएं"]},
+    doctor:{english:["Diarrhea lasts more than 2 days","Signs of dehydration (dizziness, dry mouth)","Blood in stool","High fever"],
+      tamil:["வயிற்றுப்போக்கு 2 நாட்களுக்கு மேல் நீடித்தால்","நீரிழப்பு அறிகுறிகள் (தலைச்சுற்றல், வறண்ட வாய்)","மலத்தில் இரத்தம்","அதிக காய்ச்சல்"],
+      hindi:["दस्त 2 दिन से अधिक रहे","निर्जलीकरण के लक्षण (चक्कर, सूखा मुंह)","मल में खून","तेज़ बुखार"]},
+    medicines:[{name:{english:"Oral Rehydration Salts (ORS)",tamil:"வாய்வழி நீரேற்ற உப்புகள் (ORS)",hindi:"ओरल रिहाइड्रेशन साल्ट (ओआरएस)"}, form:{english:"Powder/Solution",tamil:"பொடி/கரைசல்",hindi:"पाउडर/घोल"},
+      purpose:{english:"Replaces lost fluids and salts",tamil:"இழந்த திரவங்கள் மற்றும் உப்புகளை மீட்டெடுக்கும்",hindi:"खोए हुए तरल पदार्थ और नमक की भरपाई करता है"},
+      dosage:{english:"One sachet dissolved in clean water, sip frequently, as per label",tamil:"ஒரு பாக்கெட்டை சுத்தமான நீரில் கரைத்து அடிக்கடி குடிக்கவும், லேபிளின்படி",hindi:"एक पाउच साफ पानी में घोलकर बार-बार पिएं, लेबल अनुसार"},
+      precaution:{english:"Seek medical care if symptoms worsen despite ORS",tamil:"ORS எடுத்தும் அறிகுறிகள் மோசமடைந்தால் மருத்துவரை அணுகவும்",hindi:"ओआरएस के बाद भी लक्षण बिगड़ें तो डॉक्टर से मिलें"}}]
+  },
+  vomitingNausea:{
+    label:{english:"Vomiting / Nausea",tamil:"வாந்தி / குமட்டல்",hindi:"उल्टी / मतली"}, severity:"normal",
+    causes:{english:["Food poisoning","Motion sickness","Viral infection","Overeating"],
+      tamil:["உணவு நச்சு","பயண நோய்","வைரஸ் தொற்று","அதிகமாக சாப்பிடுதல்"],
+      hindi:["फूड पॉइज़निंग","यात्रा में मतली","वायरल संक्रमण","अधिक भोजन"]},
+    remedies:{english:["Sip small amounts of water or ORS frequently","Eat bland food like plain rice or crackers","Avoid strong smells and oily food","Rest in a cool, well-ventilated area"],
+      tamil:["சிறிது சிறிதாக அடிக்கடி நீர் அல்லது ORS குடிக்கவும்","சாதம் அல்லது கிராக்கர் போன்ற இலகுவான உணவை உண்ணவும்","கடுமையான வாசனை மற்றும் எண்ணெய் உணவைத் தவிர்க்கவும்","குளிர்ந்த, காற்றோட்டமான இடத்தில் ஓய்வெடுக்கவும்"],
+      hindi:["थोड़ा-थोड़ा पानी या ओआरएस बार-बार पिएं","सादा चावल या क्रैकर जैसा हल्का भोजन लें","तेज़ गंध और तैलीय भोजन से बचें","ठंडी, हवादार जगह पर आराम करें"]},
+    doctor:{english:["Vomiting lasts more than a day","Unable to keep any fluids down","Blood in vomit","Severe abdominal pain with vomiting"],
+      tamil:["வாந்தி ஒரு நாளுக்கு மேல் நீடித்தால்","எந்த திரவத்தையும் வைத்திருக்க முடியவில்லை","வாந்தியில் இரத்தம்","வாந்தியுடன் கடுமையான வயிற்று வலி"],
+      hindi:["उल्टी एक दिन से अधिक रहे","कोई तरल पदार्थ रुक न पाए","उल्टी में खून आना","उल्टी के साथ गंभीर पेट दर्द"]},
+    medicines:[{name:{english:"Domperidone",tamil:"டோம்பெரிடோன்",hindi:"डोम्पेरिडोन"}, form:{english:"Tablet",tamil:"மாத்திரை",hindi:"टैबलेट"},
+      purpose:{english:"Relieves nausea and vomiting",tamil:"குமட்டல் மற்றும் வாந்தியைக் குறைக்கும்",hindi:"मतली और उल्टी में राहत देता है"},
+      dosage:{english:"10 mg up to three times daily before meals for adults, as per label",tamil:"பெரியவர்களுக்கு உணவுக்கு முன் தினமும் மூன்று முறை வரை 10 மி.கி், லேபிளின்படி",hindi:"वयस्कों के लिए भोजन से पहले दिन में तीन बार तक 10 मिग्रा, लेबल अनुसार"},
+      precaution:{english:"Avoid in children without medical advice",tamil:"மருத்துவ ஆலோசனையின்றி குழந்தைகளுக்கு தவிர்க்கவும்",hindi:"डॉक्टर की सलाह के बिना बच्चों में न दें"}}]
+  },
+  constipation:{
+    label:{english:"Constipation",tamil:"மலச்சிக்கல்",hindi:"कब्ज़"}, severity:"normal",
+    causes:{english:["Low fiber diet","Insufficient water intake","Lack of physical activity","Ignoring the urge to go"],
+      tamil:["குறைந்த நார்ச்சத்து உணவு","போதிய நீர் அருந்தாதது","உடல் இயக்கம் குறைவு","மலம் கழிக்கும் உணர்வை புறக்கணித்தல்"],
+      hindi:["कम फाइबर वाला आहार","पर्याप्त पानी न पीना","शारीरिक गतिविधि की कमी","शौच की इच्छा को नज़रअंदाज़ करना"]},
+    remedies:{english:["Eat more fiber — fruits, vegetables, whole grains","Drink more water through the day","Stay physically active","Try warm water with lemon in the morning"],
+      tamil:["பழங்கள், காய்கறிகள், முழு தானியங்கள் போன்ற நார்ச்சத்து அதிகம் உண்ணவும்","நாள் முழுவதும் அதிக நீர் குடிக்கவும்","உடல் ரீதியாக சுறுசுறுப்பாக இருக்கவும்","காலையில் எலுமிச்சையுடன் வெதுவெதுப்பான நீர் குடிக்கவும்"],
+      hindi:["अधिक फाइबर लें — फल, सब्ज़ियां, साबुत अनाज","दिनभर अधिक पानी पिएं","शारीरिक रूप से सक्रिय रहें","सुबह नींबू के साथ गुनगुना पानी लें"]},
+    doctor:{english:["No bowel movement for more than 5–7 days","Severe abdominal pain or bloating","Blood in stool","Unexplained weight loss"],
+      tamil:["5–7 நாட்களுக்கு மேல் மலம் கழிக்காதது","கடுமையான வயிற்று வலி அல்லது வீக்கம்","மலத்தில் இரத்தம்","விவரிக்க முடியாத எடை இழப்பு"],
+      hindi:["5–7 दिन से अधिक मल त्याग न होना","गंभीर पेट दर्द या सूजन","मल में खून","अस्पष्ट वजन कम होना"]},
+    medicines:[{name:{english:"Isabgol (Psyllium husk)",tamil:"ஈசப்கோல்",hindi:"ईसबगोल"}, form:{english:"Powder",tamil:"பொடி",hindi:"पाउडर"},
+      purpose:{english:"Adds fiber and softens stool",tamil:"நார்ச்சத்தை சேர்த்து மலத்தை மென்மையாக்கும்",hindi:"फाइबर जोड़ता है और मल को नरम करता है"},
+      dosage:{english:"1–2 teaspoons in a glass of water at night, as per label",tamil:"இரவில் ஒரு கிளாஸ் நீரில் 1–2 தேக்கரண்டி, லேபிளின்படி",hindi:"रात को एक गिलास पानी में 1–2 चम्मच, लेबल अनुसार"},
+      precaution:{english:"Drink enough water alongside; avoid in bowel obstruction",tamil:"போதுமான நீருடன் எடுக்கவும்; குடல் அடைப்பு உள்ளவர்கள் தவிர்க்கவும்",hindi:"पर्याप्त पानी के साथ लें; आंत में रुकावट होने पर न लें"}}]
+  },
+  acidity:{
+    label:{english:"Acidity / Heartburn",tamil:"அமிலத்தன்மை / நெஞ்செரிச்சல்",hindi:"एसिडिटी / सीने में जलन"}, severity:"normal",
+    causes:{english:["Spicy or oily food","Eating late at night","Excess caffeine or alcohol","Stress"],
+      tamil:["காரமான அல்லது எண்ணெய் உணவு","இரவு தாமதமாக சாப்பிடுதல்","அதிக காஃபின் அல்லது மது","மன அழுத்தம்"],
+      hindi:["मसालेदार या तैलीय भोजन","रात को देर से खाना","अधिक कैफीन या शराब","तनाव"]},
+    remedies:{english:["Avoid spicy, oily and fried food","Don't lie down immediately after eating","Eat smaller, more frequent meals","Drink cold milk or coconut water"],
+      tamil:["காரமான, எண்ணெய் மற்றும் பொரித்த உணவைத் தவிர்க்கவும்","சாப்பிட்ட உடனேயே படுக்காதீர்கள்","சிறிய, அடிக்கடி உணவை உண்ணவும்","குளிர்ந்த பால் அல்லது இளநீர் குடிக்கவும்"],
+      hindi:["मसालेदार, तैलीय और तले भोजन से बचें","खाने के तुरंत बाद न लेटें","छोटे-छोटे, बार-बार भोजन करें","ठंडा दूध या नारियल पानी पिएं"]},
+    doctor:{english:["Symptoms occur more than twice a week","Difficulty swallowing","Unexplained weight loss","Chest pain with heartburn"],
+      tamil:["அறிகுறிகள் வாரத்திற்கு இரண்டு முறைக்கு மேல் ஏற்பட்டால்","விழுங்குவதில் சிரமம்","விவரிக்க முடியாத எடை இழப்பு","நெஞ்செரிச்சலுடன் மார்பு வலி"],
+      hindi:["लक्षण सप्ताह में दो बार से अधिक हों","निगलने में कठिनाई","अस्पष्ट वजन कम होना","सीने में जलन के साथ दर्द"]},
+    medicines:[{name:{english:"Antacid gel (e.g. magnesium hydroxide)",tamil:"ஆண்டசிட் ஜெல்",hindi:"एंटासिड जेल"}, form:{english:"Syrup/Gel",tamil:"சிரப்/ஜெல்",hindi:"सिरप/जेल"},
+      purpose:{english:"Neutralizes acid and relieves heartburn",tamil:"அமிலத்தை நடுநிலைப்படுத்தி நெஞ்செரிச்சலைக் குறைக்கும்",hindi:"एसिड को बेअसर कर जलन से राहत देता है"},
+      dosage:{english:"10–15 ml after meals and at bedtime, as per label",tamil:"உணவுக்குப் பின் மற்றும் தூக்கத்திற்கு முன் 10–15 மி.லி், லேபிளின்படி",hindi:"भोजन के बाद और सोते समय 10–15 मिली, लेबल अनुसार"},
+      precaution:{english:"Avoid long-term daily use without medical advice",tamil:"மருத்துவ ஆலோசனையின்றி தினமும் நீண்ட காலம் பயன்படுத்த வேண்டாம்",hindi:"डॉक्टर की सलाह के बिना रोज़ लंबे समय तक न लें"}}]
+  },
+  skinRash:{
+    label:{english:"Skin Rash / Itching",tamil:"தோல் சொறி / அரிப்பு",hindi:"त्वचा पर चकत्ते / खुजली"}, severity:"normal",
+    causes:{english:["Allergic reaction","Insect bite","Heat rash","Contact with irritants"],
+      tamil:["ஒவ்வாமை எதிர்வினை","பூச்சி கடி","வெப்ப சொறி","எரிச்சலூட்டும் பொருட்களுடன் தொடர்பு"],
+      hindi:["एलर्जी प्रतिक्रिया","कीड़े का काटना","गर्मी के दाने","जलनकारी पदार्थों का संपर्क"]},
+    remedies:{english:["Keep the area clean and dry","Apply a cool compress","Avoid scratching","Wear loose, breathable clothing"],
+      tamil:["அப்பகுதியை சுத்தமாகவும் உலர்ந்தும் வைக்கவும்","குளிர்ந்த ஒத்தடம் வைக்கவும்","சொறிவதைத் தவிர்க்கவும்","தளர்வான, காற்றோட்டமான ஆடைகளை அணியவும்"],
+      hindi:["जगह को साफ और सूखा रखें","ठंडी सिकाई करें","खुजलाने से बचें","ढीले, हवादार कपड़े पहनें"]},
+    doctor:{english:["Rash spreads rapidly or covers a large area","Rash with fever or blisters","Signs of infection (pus, warmth)","Rash after starting a new medicine"],
+      tamil:["சொறி வேகமாகப் பரவினால் அல்லது பெரிய பகுதியை மூடினால்","காய்ச்சல் அல்லது கொப்புளங்களுடன் சொறி","தொற்று அறிகுறிகள் (சீழ், வெப்பம்)","புதிய மருந்தைத் தொடங்கியபின் சொறி"],
+      hindi:["चकत्ते तेज़ी से फैलें या बड़े क्षेत्र में हों","बुखार या छालों के साथ चकत्ते","संक्रमण के लक्षण (मवाद, गर्माहट)","नई दवा शुरू करने के बाद चकत्ते"]},
+    medicines:[{name:{english:"Calamine lotion",tamil:"கலமைன் லோஷன்",hindi:"कैलामाइन लोशन"}, form:{english:"Lotion",tamil:"லோஷன்",hindi:"लोशन"},
+      purpose:{english:"Soothes itching and mild skin irritation",tamil:"அரிப்பு மற்றும் லேசான தோல் எரிச்சலைக் குறைக்கும்",hindi:"खुजली और हल्की त्वचा जलन को शांत करता है"},
+      dosage:{english:"Apply a thin layer to affected area 2–3 times daily",tamil:"பாதிக்கப்பட்ட பகுதியில் தினமும் 2–3 முறை மெல்லிய அடுக்காக தடவவும்",hindi:"प्रभावित जगह पर दिन में 2–3 बार पतली परत लगाएं"},
+      precaution:{english:"Avoid on open wounds or broken skin",tamil:"திறந்த காயங்கள் அல்லது உடைந்த தோலில் தவிர்க்கவும்",hindi:"खुले घाव या फटी त्वचा पर न लगाएं"}}]
+  },
+  jointPain:{
+    label:{english:"Joint Pain",tamil:"மூட்டு வலி",hindi:"जोड़ों का दर्द"}, severity:"normal",
+    causes:{english:["Overuse or minor strain","Age-related wear and tear","Mild inflammation","Cold weather"],
+      tamil:["அதிக பயன்பாடு அல்லது சிறிய சுளுக்கு","வயது தொடர்பான தேய்மானம்","லேசான அழற்சி","குளிர் காலநிலை"],
+      hindi:["अधिक उपयोग या हल्की मोच","उम्र से जुड़ी घिसावट","हल्की सूजन","ठंडा मौसम"]},
+    remedies:{english:["Rest the joint and avoid overuse","Apply warm compress for stiffness","Gentle range-of-motion exercises","Maintain a healthy weight"],
+      tamil:["மூட்டுக்கு ஓய்வு கொடுத்து அதிக பயன்பாட்டைத் தவிர்க்கவும்","விறைப்புக்கு வெதுவெதுப்பான ஒத்தடம் வைக்கவும்","மென்மையான இயக்க பயிற்சிகள்","ஆரோக்கியமான எடையை பராமரிக்கவும்"],
+      hindi:["जोड़ को आराम दें और अधिक उपयोग से बचें","अकड़न के लिए गर्म सिकाई करें","हल्के मूवमेंट व्यायाम करें","स्वस्थ वजन बनाए रखें"]},
+    doctor:{english:["Joint is swollen, red, or warm to touch","Pain persists more than 2 weeks","Unable to bear weight on the joint","Pain after a fall or injury"],
+      tamil:["மூட்டு வீங்கி, சிவந்து, வெப்பமாக இருந்தால்","2 வாரங்களுக்கு மேல் வலி நீடித்தால்","மூட்டில் எடை தாங்க முடியாதது","விழுந்த பின் அல்லது காயத்திற்குப் பின் வலி"],
+      hindi:["जोड़ सूजा, लाल या छूने पर गर्म हो","दर्द 2 सप्ताह से अधिक रहे","जोड़ पर वजन डालना मुश्किल हो","गिरने या चोट के बाद दर्द"]},
+    medicines:[{name:{english:"Diclofenac gel",tamil:"டைக்ளோஃபெனாக் ஜெல்",hindi:"डाइक्लोफेनाक जेल"}, form:{english:"Topical Gel",tamil:"தடவும் ஜெல்",hindi:"लगाने वाला जेल"},
+      purpose:{english:"Local relief from joint pain and inflammation",tamil:"மூட்டு வலி மற்றும் அழற்சிக்கு உள்ளூர் நிவாரணம்",hindi:"जोड़ों के दर्द और सूजन में स्थानीय राहत"},
+      dosage:{english:"Apply a small amount to the joint 3–4 times daily",tamil:"மூட்டில் தினமும் 3–4 முறை சிறிதளவு தடவவும்",hindi:"जोड़ पर दिन में 3–4 बार थोड़ी मात्रा लगाएं"},
+      precaution:{english:"Avoid on broken skin; wash hands after applying",tamil:"உடைந்த தோலில் தவிர்க்கவும்; தடவியபின் கைகளைக் கழுவவும்",hindi:"फटी त्वचा पर न लगाएं; लगाने के बाद हाथ धोएं"}}]
+  },
+  earPain:{
+    label:{english:"Ear Pain",tamil:"காது வலி",hindi:"कान का दर्द"}, severity:"normal",
+    causes:{english:["Ear infection","Water trapped in the ear","Wax buildup","Cold or sinus congestion"],
+      tamil:["காது தொற்று","காதில் நீர் சிக்குதல்","அழுக்கு படிதல்","சளி அல்லது சைனஸ் அடைப்பு"],
+      hindi:["कान का संक्रमण","कान में पानी जाना","मैल जमना","सर्दी या साइनस जकड़न"]},
+    remedies:{english:["Keep the ear dry","Apply a warm compress outside the ear","Avoid inserting objects into the ear","Chew gum to relieve pressure from congestion"],
+      tamil:["காதை உலர்ந்து வைக்கவும்","காதுக்கு வெளியே வெதுவெதுப்பான ஒத்தடம் வைக்கவும்","காதில் பொருட்களைச் செருகுவதைத் தவிர்க்கவும்","அடைப்பினால் ஏற்படும் அழுத்தத்தைக் குறைக்க சூயிங்கம் மெல்லவும்"],
+      hindi:["कान को सूखा रखें","कान के बाहर गर्म सिकाई करें","कान में कुछ भी न डालें","जकड़न से दबाव कम करने के लिए च्युइंगम चबाएं"]},
+    doctor:{english:["Severe pain or sudden hearing loss","Fluid or pus draining from the ear","Fever with ear pain","Pain lasting more than 2 days"],
+      tamil:["கடுமையான வலி அல்லது திடீர் காது கேட்குமையின்மை","காதிலிருந்து திரவம் அல்லது சீழ் வடிதல்","காது வலியுடன் காய்ச்சல்","2 நாட்களுக்கு மேல் நீடிக்கும் வலி"],
+      hindi:["गंभीर दर्द या अचानक सुनाई देना बंद होना","कान से तरल या मवाद बहना","कान दर्द के साथ बुखार","दर्द 2 दिन से अधिक रहना"]},
+    medicines:[{name:{english:"Pain-relief ear drops",tamil:"வலி நிவாரண காது சொட்டுகள்",hindi:"दर्द निवारक कान की बूंदें"}, form:{english:"Ear drops",tamil:"காது சொட்டுகள்",hindi:"कान की बूंदें"},
+      purpose:{english:"Provides local relief from mild ear pain",tamil:"லேசான காது வலிக்கு உள்ளூர் நிவாரணம் அளிக்கும்",hindi:"हल्के कान दर्द में स्थानीय राहत देता है"},
+      dosage:{english:"2–3 drops as per label instructions",tamil:"லேபிள் அறிவுறுத்தலின்படி 2–3 சொட்டுகள்",hindi:"लेबल निर्देशों अनुसार 2–3 बूंदें"},
+      precaution:{english:"Do not use if eardrum may be perforated; consult a doctor first",tamil:"காதுத்திரை கிழிந்திருந்தால் பயன்படுத்த வேண்டாம்; முதலில் மருத்துவரை அணுகவும்",hindi:"अगर कान का पर्दा फटा हो तो उपयोग न करें; पहले डॉक्टर से मिलें"}}]
+  },
+  toothache:{
+    label:{english:"Toothache",tamil:"பல் வலி",hindi:"दांत दर्द"}, severity:"normal",
+    causes:{english:["Tooth decay or cavity","Gum inflammation","Food stuck between teeth","Teeth grinding"],
+      tamil:["பல் அழுகல் அல்லது குழி","ஈறு அழற்சி","பற்களுக்கிடையே உணவு சிக்குதல்","பல் கடித்தல்"],
+      hindi:["दांत सड़न या कैविटी","मसूड़ों की सूजन","दांतों के बीच खाना फंसना","दांत पीसना"]},
+    remedies:{english:["Rinse with warm salt water","Apply a cold compress on the cheek","Avoid very hot, cold or sugary food","Gently floss to remove trapped food"],
+      tamil:["வெதுவெதுப்பான உப்பு நீரில் வாய் கொப்பளிக்கவும்","கன்னத்தில் குளிர்ந்த ஒத்தடம் வைக்கவும்","மிகவும் சூடான, குளிர்ந்த அல்லது இனிப்பு உணவைத் தவிர்க்கவும்","சிக்கிய உணவை மென்மையாக ஃப்ளாஸ் செய்யவும்"],
+      hindi:["गुनगुने नमक पानी से कुल्ला करें","गाल पर ठंडी सिकाई करें","बहुत गर्म, ठंडा या मीठा भोजन से बचें","फंसे भोजन को धीरे से फ्लॉस करें"]},
+    doctor:{english:["Severe or throbbing pain","Swelling of the face or gums","Fever with tooth pain","Pain lasting more than 2 days"],
+      tamil:["கடுமையான அல்லது துடிப்பான வலி","முகம் அல்லது ஈறுகளின் வீக்கம்","பல் வலியுடன் காய்ச்சல்","2 நாட்களுக்கு மேல் நீடிக்கும் வலி"],
+      hindi:["गंभीर या धड़कता दर्द","चेहरे या मसूड़ों में सूजन","दांत दर्द के साथ बुखार","दर्द 2 दिन से अधिक रहना"]},
+    medicines:[{name:{english:"Clove oil (topical)",tamil:"கிராம்பு எண்ணெய்",hindi:"लौंग का तेल"}, form:{english:"Topical liquid",tamil:"தடவும் திரவம்",hindi:"लगाने वाला तरल"},
+      purpose:{english:"Provides temporary numbing relief from tooth pain",tamil:"பல் வலிக்கு தற்காலிக மரத்துப்போன நிவாரணம் அளிக்கும்",hindi:"दांत दर्द से अस्थायी सुन्न राहत देता है"},
+      dosage:{english:"Dab a small amount on a cotton swab and apply to the area",tamil:"பஞ்சு துணியில் சிறிதளவு எடுத்து அப்பகுதியில் தடவவும்",hindi:"रुई पर थोड़ी मात्रा लेकर जगह पर लगाएं"},
+      precaution:{english:"Use sparingly; avoid swallowing",tamil:"குறைவாக பயன்படுத்தவும்; விழுங்குவதைத் தவிர்க்கவும்",hindi:"कम मात्रा में उपयोग करें; निगलने से बचें"}}]
+  },
+  eyeIrritation:{
+    label:{english:"Eye Irritation / Redness",tamil:"கண் எரிச்சல் / சிவப்பு",hindi:"आंखों में जलन / लालिमा"}, severity:"normal",
+    causes:{english:["Dust or allergens","Eye strain from screens","Viral conjunctivitis (pink eye)","Dry eyes"],
+      tamil:["தூசி அல்லது ஒவ்வாமை காரணிகள்","திரையால் கண் சோர்வு","வைரஸ் கான்ஜங்க்டிவைட்டிஸ்","வறண்ட கண்கள்"],
+      hindi:["धूल या एलर्जी कारक","स्क्रीन से आंखों पर तनाव","वायरल कंजंक्टिवाइटिस (आंख आना)","सूखी आंखें"]},
+    remedies:{english:["Rinse eyes gently with clean water","Avoid rubbing the eyes","Take regular breaks from screens","Use a clean cool compress"],
+      tamil:["கண்களை மென்மையாக சுத்தமான நீரில் கழுவவும்","கண்களைத் தேய்ப்பதைத் தவிர்க்கவும்","திரையிலிருந்து அடிக்கடி இடைவேளை எடுக்கவும்","சுத்தமான குளிர்ந்த ஒத்தடம் பயன்படுத்தவும்"],
+      hindi:["आंखों को साफ पानी से धीरे धोएं","आंखों को मलने से बचें","स्क्रीन से नियमित ब्रेक लें","साफ ठंडी सिकाई करें"]},
+    doctor:{english:["Vision changes or severe pain","Thick discharge from the eye","Symptoms last more than a few days","Sensitivity to light"],
+      tamil:["பார்வை மாற்றங்கள் அல்லது கடுமையான வலி","கண்ணிலிருந்து அடர்த்தியான வடிதல்","அறிகுறிகள் சில நாட்களுக்கு மேல் நீடித்தால்","ஒளிக்கு உணர்திறன்"],
+      hindi:["नज़र में बदलाव या गंभीर दर्द","आंख से गाढ़ा स्राव","लक्षण कई दिनों तक रहें","रोशनी के प्रति संवेदनशीलता"]},
+    medicines:[{name:{english:"Lubricating eye drops",tamil:"ஈரப்பதமூட்டும் கண் சொட்டுகள்",hindi:"लुब्रिकेटिंग आई ड्रॉप्स"}, form:{english:"Eye drops",tamil:"கண் சொட்டுகள்",hindi:"आई ड्रॉप्स"},
+      purpose:{english:"Relieves dryness and mild irritation",tamil:"வறட்சி மற்றும் லேசான எரிச்சலைக் குறைக்கும்",hindi:"सूखापन और हल्की जलन में राहत देता है"},
+      dosage:{english:"1–2 drops in each eye as needed, per label",tamil:"தேவைக்கேற்ப ஒவ்வொரு கண்ணிலும் 1–2 சொட்டுகள், லேபிளின்படி",hindi:"आवश्यकतानुसार हर आंख में 1–2 बूंदें, लेबल अनुसार"},
+      precaution:{english:"Do not touch the dropper tip to the eye; discontinue if pain increases",tamil:"டிராப்பர் நுனியை கண்ணில் தொடவிடாதீர்கள்; வலி அதிகரித்தால் நிறுத்தவும்",hindi:"ड्रॉपर की नोक आंख से न छुएं; दर्द बढ़े तो बंद करें"}}]
+  },
+  urinaryTractDiscomfort:{
+    label:{english:"Urinary Discomfort (Mild UTI symptoms)",tamil:"சிறுநீர் தொடர்பான அசௌகரியம் (லேசான UTI அறிகுறிகள்)",hindi:"पेशाब में तकलीफ (हल्के यूटीआई लक्षण)"}, severity:"normal",
+    causes:{english:["Mild urinary tract infection","Insufficient water intake","Holding urine for long periods"],
+      tamil:["லேசான சிறுநீர் பாதை தொற்று","போதிய நீர் அருந்தாதது","நீண்ட நேரம் சிறுநீரைத் தடுத்து வைத்தல்"],
+      hindi:["हल्का मूत्र मार्ग संक्रमण","पर्याप्त पानी न पीना","लंबे समय तक पेशाब रोकना"]},
+    remedies:{english:["Drink plenty of water","Urinate frequently, don't hold it in","Maintain good hygiene","Avoid caffeine and alcohol temporarily"],
+      tamil:["நிறைய தண்ணீர் குடிக்கவும்","அடிக்கடி சிறுநீர் கழிக்கவும், தடுத்து வைக்காதீர்கள்","நல்ல சுகாதாரத்தை பராமரிக்கவும்","தற்காலிகமாக காஃபின் மற்றும் மதுவைத் தவிர்க்கவும்"],
+      hindi:["खूब पानी पिएं","बार-बार पेशाब करें, रोकें नहीं","अच्छी स्वच्छता बनाए रखें","अस्थायी रूप से कैफीन और शराब से बचें"]},
+    doctor:{english:["Burning sensation persists more than 2 days","Blood in urine","Fever or back pain","Frequent recurrence"],
+      tamil:["எரிச்சல் உணர்வு 2 நாட்களுக்கு மேல் நீடித்தால்","சிறுநீரில் இரத்தம்","காய்ச்சல் அல்லது முதுகு வலி","அடிக்கடி மீண்டும் ஏற்படுதல்"],
+      hindi:["जलन 2 दिन से अधिक रहे","पेशाब में खून","बुखार या पीठ दर्द","बार-बार होना"]},
+    medicines:[{name:{english:"Cranberry / urinary alkalizer sachets",tamil:"சிறுநீர் ஆல்கலைசர் பாக்கெட்டுகள்",hindi:"यूरिनरी अल्कलाइज़र सैशे"}, form:{english:"Sachet/Powder",tamil:"பாக்கெட்/பொடி",hindi:"सैशे/पाउडर"},
+      purpose:{english:"Eases mild burning during urination",tamil:"சிறுநீர் கழிக்கும் போது லேசான எரிச்சலைக் குறைக்கும்",hindi:"पेशाब के दौरान हल्की जलन कम करता है"},
+      dosage:{english:"As per label, usually dissolved in water 2–3 times daily",tamil:"லேபிளின்படி, பொதுவாக தினமும் 2–3 முறை நீரில் கரைத்து",hindi:"लेबल अनुसार, आमतौर पर दिन में 2–3 बार पानी में घोलकर"},
+      precaution:{english:"See a doctor if symptoms don't improve in 2 days — may need antibiotics",tamil:"2 நாட்களில் அறிகுறிகள் குறையவில்லை என்றால் மருத்துவரை அணுகவும் — ஆண்டிபயாடிக் தேவைப்படலாம்",hindi:"2 दिन में सुधार न हो तो डॉक्टर से मिलें — एंटीबायोटिक की आवश्यकता हो सकती है"}}]
+  },
+  dizziness:{
+    label:{english:"Dizziness",tamil:"தலைச்சுற்றல்",hindi:"चक्कर आना"}, severity:"normal",
+    causes:{english:["Low blood sugar","Dehydration","Standing up too quickly","Motion sickness"],
+      tamil:["குறைந்த இரத்த சர்க்கரை","நீர்ச்சத்து குறைவு","விரைவாக எழுந்திருத்தல்","பயண நோய்"],
+      hindi:["कम रक्त शर्करा","शरीर में पानी की कमी","जल्दी खड़े होना","यात्रा में चक्कर"]},
+    remedies:{english:["Sit or lie down until it passes","Drink water and eat something if you haven't eaten","Stand up slowly from sitting/lying","Avoid sudden head movements"],
+      tamil:["அது நீங்கும் வரை உட்காரவும் அல்லது படுக்கவும்","நீர் குடித்து, சாப்பிடாவிட்டால் ஏதேனும் சாப்பிடவும்","உட்கார்ந்த/படுத்திருந்து மெதுவாக எழுந்திருக்கவும்","திடீர் தலை அசைவுகளைத் தவிர்க்கவும்"],
+      hindi:["ठीक होने तक बैठें या लेटें","पानी पिएं और अगर न खाया हो तो कुछ खाएं","धीरे से बैठने/लेटने से खड़े हों","अचानक सिर हिलाने से बचें"]},
+    doctor:{english:["Dizziness with chest pain or breathlessness","Fainting episodes","Slurred speech or weakness alongside dizziness","Dizziness lasting more than a day"],
+      tamil:["மார்பு வலி அல்லது மூச்சுத் திணறலுடன் தலைச்சுற்றல்","மயக்கம் அடைதல்","தலைச்சுற்றலுடன் தடுமாறிய பேச்சு அல்லது பலவீனம்","ஒரு நாளுக்கு மேல் நீடிக்கும் தலைச்சுற்றல்"],
+      hindi:["सीने में दर्द या सांस फूलने के साथ चक्कर","बेहोशी के दौरे","चक्कर के साथ लड़खड़ाती बोली या कमजोरी","चक्कर एक दिन से अधिक रहना"]},
+    medicines:[{name:{english:"Oral rehydration / glucose drink",tamil:"நீரேற்ற / குளுக்கோஸ் பானம்",hindi:"रिहाइड्रेशन / ग्लूकोज पेय"}, form:{english:"Solution",tamil:"கரைசல்",hindi:"घोल"},
+      purpose:{english:"Restores fluids and blood sugar",tamil:"திரவங்கள் மற்றும் இரத்த சர்க்கரையை மீட்டெடுக்கும்",hindi:"तरल पदार्थ और रक्त शर्करा को फिर से भरता है"},
+      dosage:{english:"As per label, sip slowly",tamil:"லேபிளின்படி, மெதுவாக குடிக்கவும்",hindi:"लेबल अनुसार, धीरे-धीरे पिएं"},
+      precaution:{english:"People with diabetes should check sugar levels before taking a glucose drink",tamil:"நீரிழிவு நோயாளிகள் குளுக்கோஸ் பானம் எடுக்கும் முன் சர்க்கரை அளவைச் சரிபார்க்கவும்",hindi:"मधुमेह रोगी ग्लूकोज पेय लेने से पहले शुगर स्तर जांचें"}}]
+  }
+};
+
+const SYMPTOM_ORDER = ["headache","fever","cold","cough","stomachache","bodypain","soreThroat",
+  "diarrhea","vomitingNausea","constipation","acidity","skinRash","jointPain","earPain","toothache","eyeIrritation","urinaryTractDiscomfort","dizziness",
+  "chestPain","breathingDifficulty","severeBleeding","severeAllergicReaction","strokeSymptoms"];
+
+/* ---------------- STATE ---------------- */
+let currentLang = "english";
+let selectedSymptoms = new Set();
+
+/* ---------------- HELPERS ---------------- */
+function t(key){ return (UI[currentLang] && UI[currentLang][key]) || UI.english[key] || key; }
+
+function applyStaticI18n(){
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const key = el.getAttribute("data-i18n");
+    el.textContent = t(key);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+    const key = el.getAttribute("data-i18n-placeholder");
+    el.setAttribute("placeholder", t(key));
+  });
+  document.getElementById("inpGender").querySelectorAll("option").forEach(opt=>{
+    const key = opt.getAttribute("data-i18n");
+    if(key) opt.textContent = t(key);
+  });
+}
+
+function langClassFor(lang){
+  return lang === "tamil" ? "lang-ta" : lang === "hindi" ? "lang-hi" : "lang-en";
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderSymptomChips(){
+  const wrap = document.getElementById("symptomChips");
+  wrap.innerHTML = "";
+  SYMPTOM_ORDER.forEach(key=>{
+    const chip = document.createElement("div");
+    chip.className = "chip" + (selectedSymptoms.has(key) ? " selected" : "");
+    chip.textContent = SYMPTOMS[key].label[currentLang];
+    chip.setAttribute("role","checkbox");
+    chip.setAttribute("aria-checked", selectedSymptoms.has(key) ? "true":"false");
+    chip.tabIndex = 0;
+    chip.addEventListener("click", ()=>toggleSymptom(key, chip));
+    chip.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggleSymptom(key, chip);} });
+    wrap.appendChild(chip);
+  });
+}
+
+function toggleSymptom(key, chipEl){
+  if(selectedSymptoms.has(key)){ selectedSymptoms.delete(key); chipEl.classList.remove("selected"); chipEl.setAttribute("aria-checked","false"); }
+  else{ selectedSymptoms.add(key); chipEl.classList.add("selected"); chipEl.setAttribute("aria-checked","true"); }
+}
+
+function buildResults(){
+  const emergencyArea = document.getElementById("emergencyArea");
+  const summaryStrip = document.getElementById("summaryStrip");
+  const causesList = document.getElementById("causesList");
+  const remediesList = document.getElementById("remediesList");
+  const medicinesList = document.getElementById("medicinesList");
+  const doctorList = document.getElementById("doctorList");
+
+  emergencyArea.innerHTML = "";
+  summaryStrip.innerHTML = "";
+  causesList.innerHTML = "";
+  remediesList.innerHTML = "";
+  medicinesList.innerHTML = "";
+  doctorList.innerHTML = "";
+
+  const otherText = document.getElementById("inpOther").value.trim();
+  const selected = Array.from(selectedSymptoms);
+
+  // Summary pills
+  if(selected.length === 0 && !otherText){
+    const p = document.createElement("p");
+    p.textContent = t("noneSelected");
+    p.style.color = "#8a8a80";
+    summaryStrip.appendChild(p);
+  } else {
+    selected.forEach(key=>{
+      const pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = SYMPTOMS[key].label[currentLang];
+      summaryStrip.appendChild(pill);
+    });
+    if(otherText){
+      const pill = document.createElement("span");
+      pill.className = "pill";
+      pill.textContent = otherText;
+      summaryStrip.appendChild(pill);
+    }
+  }
+
+  // Emergency check
+  const hasEmergency = selected.some(key=>SYMPTOMS[key].severity === "emergency");
+  if(hasEmergency){
+    const box = document.createElement("div");
+    box.className = "emergency-box";
+    box.innerHTML = `
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 3 L22 20 H2 Z" stroke="#F6E9E4" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9 v5" stroke="#F6E9E4" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#F6E9E4"/></svg>
+      <div><h3>${t("emergencyTitle")}</h3><p>${t("emergencyBody")}</p></div>
+    `;
+    emergencyArea.appendChild(box);
+  }
+
+  // Aggregate non-emergency content (dedup)
+  const causesSet = new Set(), remediesSet = new Set(), doctorSet = new Set();
+  const medicineNames = new Set();
+  let anyNormal = false;
+
+  selected.forEach(key=>{
+    const s = SYMPTOMS[key];
+    if(s.severity !== "normal") return;
+    anyNormal = true;
+    (s.causes[currentLang]||[]).forEach(c=>causesSet.add(c));
+    (s.remedies[currentLang]||[]).forEach(r=>remediesSet.add(r));
+    (s.doctor[currentLang]||[]).forEach(d=>doctorSet.add(d));
+    (s.medicines||[]).forEach(m=>{
+      if(!medicineNames.has(m.name.english)){
+        medicineNames.add(m.name.english);
+        const card = document.createElement("div");
+        card.className = "med-card";
+        card.innerHTML = `
+          <div class="med-name">${m.name[currentLang]} <span style="font-weight:400;color:#7a7a72;">— ${m.form[currentLang]}</span></div>
+          <div class="med-row"><span class="k">${t("purpose")}:</span><span>${m.purpose[currentLang]}</span></div>
+          <div class="med-row"><span class="k">${t("dosage")}:</span><span>${m.dosage[currentLang]}</span></div>
+          <div class="med-row"><span class="k">${t("precaution")}:</span><span>${m.precaution[currentLang]}</span></div>
+        `;
+        medicinesList.appendChild(card);
+      }
+    });
+  });
+
+  if(!anyNormal && !hasEmergency){
+    // nothing selected: gentle prompt already shown in strip
+  }
+
+  causesSet.forEach(c=>{ const li=document.createElement("li"); li.textContent=c; causesList.appendChild(li); });
+  remediesSet.forEach(r=>{ const li=document.createElement("li"); li.textContent=r; remediesList.appendChild(li); });
+  doctorSet.forEach(d=>{ const li=document.createElement("li"); li.textContent=d; doctorList.appendChild(li); });
+
+  if(medicinesList.children.length === 0){
+    const p = document.createElement("p");
+    p.style.color = "#8a8a80";
+    p.style.fontSize = ".88rem";
+    p.textContent = hasEmergency ? "" : t("noneSelected");
+    if(p.textContent) medicinesList.appendChild(p);
+  }
+}
+
+/* ---------------- EVENTS ---------------- */
+document.querySelectorAll(".lang-card").forEach(card=>{
+  const activate = ()=>{
+    currentLang = card.getAttribute("data-lang");
+    document.body.className = langClassFor(currentLang);
+    applyStaticI18n();
+    renderSymptomChips();
+    showScreen("screen-form");
+  };
+  card.addEventListener("click", activate);
+  card.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); activate(); } });
+});
+
+document.getElementById("btnBackToLang").addEventListener("click", ()=>showScreen("screen-lang"));
+
+document.getElementById("btnGetSuggestions").addEventListener("click", ()=>{
+  buildResults();
+  showScreen("screen-results");
+});
+
+document.getElementById("btnStartOver").addEventListener("click", ()=>{
+  selectedSymptoms.clear();
+  document.getElementById("inpAge").value = "";
+  document.getElementById("inpWeight").value = "";
+  document.getElementById("inpConditions").value = "";
+  document.getElementById("inpOther").value = "";
+  renderSymptomChips();
+  showScreen("screen-form");
+});
+
+/* init */
+applyStaticI18n();
+</script>
+</body>
+</html>
